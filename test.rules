@@ -1,0 +1,5 @@
+# 规则1：检测第一个包（login 或 Initial），设置标志
+alert tcp any any -> any 3399 (msg:"bot stage1"; flow:established,to_server; pcre:"/login|Initial/"; flowbits: set, bot_stage1; sid:1000000; rev:1;)
+
+# 规则2：检测第二个包（包含 IP:Port），如果标志存在则告警
+alert tcp any any -> any 3399 (msg:"bot founded"; flow:established,to_server; flowbits: isset, bot_stage1; pcre:"/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}:\d{1,5}/"; flowbits: unset, bot_stage1; sid:1000001; rev:1;)
